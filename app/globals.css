@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-background text-primary antialiased;
+}
+
+input, select, textarea {
+  @apply rounded border border-border bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none;
+}
