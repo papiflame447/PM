@@ -70,6 +70,23 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+### 6) Deploy to Vercel
+
+1. Push this repo to GitHub/GitLab/Bitbucket.
+2. Import project in Vercel (Framework preset: **Next.js**).
+3. Set environment variables for **Production / Preview / Development**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `OPENAI_API_KEY` (optional)
+4. Redeploy after env changes.
+
+Important:
+
+- Keep Supabase buckets private.
+- Do not expose service role key to client-side code.
+- `middleware` is env-aware and will skip auth checks if env is missing during preview bootstrap.
+
 ## Auth / role workflow decision
 
 Implemented invite strategy:

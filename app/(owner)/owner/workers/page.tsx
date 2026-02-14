@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,11 +10,12 @@ import { createClient } from "@/lib/supabase/browser";
 type WorkerSlot = { id: string; worker_id: string; profiles: { full_name: string; phone: string } | null };
 
 export default function OwnerWorkersPage() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [workers, setWorkers] = useState<WorkerSlot[]>([]);
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
   const [ownerId, setOwnerId] = useState("");
+  const [origin, setOrigin] = useState("");
 
   async function load() {
     const { data: userData } = await supabase.auth.getUser();
@@ -27,12 +28,17 @@ export default function OwnerWorkersPage() {
     setFull(rows.length >= 2);
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    void load();
+  }, []);
 
   async function revoke(id: string) {
     await supabase.from("worker_access").delete().eq("id", id);
     await load();
   }
+
+  const inviteUrl = origin && ownerId ? `${origin}/profile-setup?ownerId=${ownerId}` : "Loading...";
 
   return (
     <AppShell title="Worker Seats" nav={[{ href: "/owner/dashboard", label: "Dashboard" }, { href: "/owner/properties", label: "Properties" }, { href: "/owner/workers", label: "Workers" }]}>
@@ -62,7 +68,7 @@ export default function OwnerWorkersPage() {
         ) : (
           <div className="space-y-2 text-sm">
             <p>Share this invite URL with worker to complete signup and auto-link:</p>
-            <code className="block break-all rounded bg-slate-100 p-2">{`${window.location.origin}/profile-setup?ownerId=${ownerId}`}</code>
+            <code className="block break-all rounded bg-slate-100 p-2">{inviteUrl}</code>
           </div>
         )}
       </Modal>
